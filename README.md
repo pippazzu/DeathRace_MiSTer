@@ -16,4 +16,4 @@ Analog steering and acceleration (with compatible MiSTer mains, four steps inclu
 
 Please provide your `deathrac.zip`, `destdrby.zip` and `dmodrbcc.zip` from the MAME romset.
 
-Built with JTFRAME. Completely vibe coded.
+Built on the MiSTer-devel template. Completely vibe coded.

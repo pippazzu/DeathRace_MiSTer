@@ -12,7 +12,7 @@ Two sets are written. mra/*.mra ask for the board's own progressive picture (17.
 for HDMI and multisync monitors); mra/15kHz/* (15kHz).mra ask for interlaced 15.7 kHz,
 for TVs and 15 kHz monitors. The OSD option Video output swaps the two.
 The MRAs hold only names and CRCs, plus the default pad map: without a <buttons>
-tag MiSTer puts Start and Coin on pad Y and L, as JTFRAME's own MRAs avoid.
+tag MiSTer puts Start and Coin on pad Y and L.
  ROM data stays in the zips and build/.
 
 Exidy's destdrby and Chicago Coin's dmodrbcc hold the same 15 dumps (same sizes and

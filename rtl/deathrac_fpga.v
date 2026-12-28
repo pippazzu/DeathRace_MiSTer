@@ -16,7 +16,7 @@ module deathrac_fpga #(parameter SYS_HZ=115151515)(
  wire reset=reset_sr[1];
  // The crystal is an exact divide by 8 of the 115.1515 MHz system clock: 14.394 MHz,
  // 0.02% above the drawn 14.391 MHz, so every pixel is exactly 8 clocks long. It runs
- // freely with no reset because JTFRAME counts pxl_cen to release the game reset.
+ // freely with no reset because deathrac_game counts pixels to release the reset.
  reg [2:0] div=0;
  reg xtal=0;
  always @(posedge clk_sys) begin

@@ -91,7 +91,7 @@ module tb_game;
   if($value$plusargs("last=%d",last)) begin end
   if($value$plusargs("every=%d",every)) begin end
   $readmemh(game ? "build/rom_dr.hex" : "build/rom_derby.hex",stream);
-  // Download with the game held in reset, as JTFRAME does.
+  // Download with the game held in reset, as deathrac_game does.
   #100;
   for(i=0;i<2304;i=i+1) begin
    @(posedge clk);prom_addr<=i;prom_din<=stream[i];prom_wr<=1;

@@ -25,7 +25,7 @@ found. Not re-checked against the PDFs themselves: the 74S200 stored-complement 
 ## Benches re-run after the fixes
 
 Passing: `tb_cells`, `tb_score`, `tb_enemy_heading`, `tb_steering`, `tb_pedal`,
-`tb_scream`, JTFRAME startup and reset, JTFRAME controls integration.
+`tb_scream`, start-up and reset, controls integration.
 
 `tb_gear` prints no PASS line: it ran to `$finish` without an error, and only that much
 is established.
@@ -37,8 +37,8 @@ full-game simulations end.
 
 | Item | Result |
 |---|---|
-| Clock | Changed. New PLL `rtl/pll7197`, 115.151515 MHz (50 x 76/33, integer mode). Crystal is exactly that / 8 = 14.394 MHz, 0.02% above the drawn 14.391 MHz. Frame rate 60.07 Hz. Pixels are exactly 8 clocks long. Quartus 20.1, 6 November 2026: the PLL gives 115.151515 MHz (VCO 1266.67 MHz, M 152, N 6, C 11). A12 (74S200) and the image PROMs B8-E8 are read through a register, one 8.7 ns clock late (the parts take about 40-50 ns); tb_game checks the address is steady a clock before every use, and frames and logs of both games match the zero-delay read over 50 frames. All four seeds pass, setup +0.052 to +0.592 ns; seed 3 is used. `rtl/deathrac.sdc` declares game_dr static |
-| Audio out | Passed through JTFRAME directly at 48 kHz |
+| Clock | Changed. PLL `rtl/pll`, 115.151515 MHz (50 x 76/33, integer mode). Crystal is exactly that / 8 = 14.394 MHz, 0.02% above the drawn 14.391 MHz. Frame rate 60.07 Hz. Pixels are exactly 8 clocks long. Quartus 20.1, 6 November 2026: the PLL gives 115.151515 MHz (VCO 1266.67 MHz, M 152, N 6, C 11). A12 (74S200) and the image PROMs B8-E8 are read through a register, one 8.7 ns clock late (the parts take about 40-50 ns); tb_game checks the address is steady a clock before every use, and frames and logs of both games match the zero-delay read over 50 frames. All four seeds pass, setup +0.052 to +0.592 ns; seed 3 is used. `DeathRace.sdc` declares game_dr static |
+| Audio out | Passed to MiSTer's `sys/` directly at 48 kHz |
 | Video mix | Resistors agree with both drawings, but the brightness mapping was wrong. Fixed, see below |
 
 ## Video levels

@@ -1,4 +1,4 @@
-// Cabinet Drive/Reverse shifter. Buttons are active low, as in JTFRAME.
+// Cabinet Drive/Reverse shifter. Buttons are active low.
 // reverse=1 drives MTSR/NTSR high: H3/N1 then allow GRPR/HRPR, the reverse motion.
 // Separate mode (default): the Drive button selects Drive, Reverse selects Reverse;
 // Drive wins a tie. Toggle mode: the Drive button flips Drive/Reverse on each press.

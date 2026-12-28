@@ -7,5 +7,14 @@
 __pycache__/
 *.pyc
 
-# JTFRAME command-line tool, built from jtcores/modules/jtframe/src (Go)
-/tools/jtframe.exe
+# Quartus outputs, as clean.bat removes them
+/db/
+/incremental_db/
+/output_files/
+/greybox_tmp/
+/.qsys_edit/
+/build_id.v
+/c5_pin_model_dump.txt
+/PLLJ_PLLSPE_INFO.txt
+*.qws
+*.cdf

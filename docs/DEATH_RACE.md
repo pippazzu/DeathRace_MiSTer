@@ -53,9 +53,8 @@ these fixes touch that logic, but none is claimed to have solved it.
 
 ## Video
 
-Pixels now leave at the crystal rate, 14.391 MHz, for both games, and
-`JTFRAME_WIDTH` is 768. Derby pixels simply repeat twice. HQ2x is removed because its
-line buffers scale with the width.
+Pixels now leave at the crystal rate, 14.391 MHz, for both games. Derby pixels simply
+repeat twice. HQ2x is left out because its line buffers scale with the width.
 
 ## Analog triggers
 
@@ -64,18 +63,33 @@ whichever of the axis and the trigger is pressed further. It needs a MiSTer Main
 sends triggers (UIO_ATRIG 0x46, unstable builds from 3 November 2026); with an older Main
 the trigger reads 0 and changes nothing. The left trigger is not used.
 
-JTFRAME has no wire for triggers. `tools/jtframe_trigger.py` makes patched copies of
-`hps_io.sv`, `jtframe_mister.sv`, `jtframe_emu.sv` and `jtframe_game_instance.v` from the
-JTFRAME tree at staging time, adding `joytrig_1p` and `joytrig_2p` from hps_io to the game.
-JTFRAME itself is not edited, and every stick, paddle and button keeps its own input. The
-approach follows the Monaco GP MiSTer core, which puts one trigger on
-player 4's right stick instead. Tests: `tools/test_jtframe_trigger.py` (hps_io packets,
-right sticks kept), `sim/tb_pedal.v`, `tools/test_mister_integration.py`.
+The template's `hps_io` receives them as `joystick_rt_analog_0` and `_1`, and `DeathRace.sv`
+passes them to the game. Every stick, paddle and button keeps its own input. Tests:
+`sim/tb_pedal.v`, `tools/test_mister_integration.py` (packets into hps_io, both players,
+every Accelerator axis mode).
+
+## MiSTer template
+
+The core is MiSTer-devel's Template_MiSTer with `sys/` unchanged, at the commit in
+`TEMPLATE_REVISION`. Builds before it used JTFRAME. The menu, its status bits, the pad and
+key maps and the MRA files are the same.
+
+| File | Does |
+|---|---|
+| `DeathRace.sv` | Menu, hps_io, video_mixer, video_freak |
+| `rtl/deathrac_inputs.v` | Pads, keys, mouse and spinner to buttons and steering, at JTFRAME's rates |
+| `rtl/deathrac_db15.v` | DB15 pads on the user port. MiSTer only pulls that port low, so it is read at 450 kHz |
+| `rtl/deathrac_video.v` | CRT H and V offset, CRT scale |
+| `rtl/deathrac_game.v` | Reset, PROM download, options, the board, speakers |
+
+VSync must keep its half line in the interlaced picture. The template's `arcade_video` moves
+every VSync to an HSync, so `DeathRace.sv` uses `video_mixer` directly.
+
+`tools/build_quartus.py` compiles with Quartus 17.0. `tools/test_mister_integration.py` runs
+the whole core in simulation, `sys/` modules included.
 
 ## Not established
 
-- Nothing here has run on MiSTer.
 - Analog accelerator and trigger delivery depend on Main_MiSTer sending them, which only
-  hardware can show. The core side is tested with the real JTFRAME input modules and the
-  patched hps_io.
+  hardware can show. The core side is tested with MiSTer's own hps_io.
 - Scream pitch and level rest on two assumptions listed in `docs/ANALOG.md`.

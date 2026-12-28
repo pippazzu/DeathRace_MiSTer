@@ -1,7 +1,7 @@
 # Coin and Start on a pad
 
-10 November 2026. The pad map was right (Coin = Select, Start = Start, JTFRAME bits 8
-and 7 with three action buttons). What looked random is sheet 2 itself, which expects a
+10 November 2026. The pad map was right (Coin = Select, Start = Start, joystick bits 8
+and 7 after three action buttons). What looked random is sheet 2 itself, which expects a
 coin switch and a player who presses Start some time later. Measured on the whole traced
 board (`tools/test_credit.py`, Verilator, 115 MHz cell models):
 
@@ -29,5 +29,5 @@ So: Coin, Start is one player. Coin, Coin, Start is two players. Order and speed
 presses within that do not matter. Start before any coin does nothing.
 
 Tests: `sim/tb_credit.v` (the module alone, Icarus), `tools/test_credit.py` (whole board,
-nine press sequences at four clock phases), `tools/test_mister_integration.py` (JTFRAME
-routing into the conditioner).
+nine press sequences at four clock phases), `tools/test_mister_integration.py` (pads
+and keys through MiSTer's hps_io into the conditioner, and a game from coin to driving).

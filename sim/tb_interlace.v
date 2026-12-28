@@ -1,7 +1,7 @@
 // Interlaced output against the real game. The PROMs arrive as on MiSTer, the
 // board runs at native timing, and every output line is checked against the source
 // row that ended most recently, computed here from sample counts alone. Sync is
-// checked at the module and after JTFRAME's jtframe_resync, which MiSTer applies.
+// checked at the module and after deathrac_video, which moves it for the CRT offsets.
 // +game=0 Derby, +game=1 Death Race. Writes build/il<game>_native.pgm (one source
 // frame) and build/il<game>_woven.pgm (two fields woven into 525 lines).
 `timescale 1ns/1ps
@@ -25,10 +25,10 @@ module tb_interlace;
  deathrac_interlace dut(.clk(clk),.reset(reset),.ce_in(nce),.ce2_in(nce2),.hb_in(nhb),.vb_in(nvb),
   .video_in(nvideo),.ce_out(oce),.ce2_out(oce2),.hs_out(ohs),.vs_out(ovs),.hb_out(ohb),.vb_out(ovb),
   .field(field),.video_out(ovideo));
- // MiSTer's sync relocation stage, as built (hoffset = voffset = 0).
+ // The CRT position and width stage, as built, with both at zero.
  wire rhs,rvs;
- jtframe_resync resync(.clk(clk),.pxl_cen(oce),.hs_in(ohs),.vs_in(ovs),.LVBL(~ovb),.LHBL(~ohb),
-  .hoffset(4'd0),.voffset(4'd0),.hs_out(rhs),.vs_out(rvs));
+ deathrac_video position(.clk(clk),.ce(oce),.hs_in(ohs),.vs_in(ovs),.hb_in(ohb),.vb_in(ovb),.video_in(ovideo),
+  .h_offset(4'sd0),.v_offset(4'sd0),.scale(4'sd0),.scale_en(1'b0),.hs_out(rhs),.vs_out(rvs));
 
  // ---- Source side: sample counter, frame starts, stored rows ----
  integer n=0;                       // native sample count
@@ -78,7 +78,7 @@ module tb_interlace;
     for(i=0;i<256;i=i+1) begin row_seen[0][i]=0; row_seen[1][i]=0; end
     if(oframes==4) dump;
     if(oframes==5) begin
-     $display("PASS interlace: %0d pixels match their source rows, 912/913-sample lines, 262.5-line fields, VS at HS and half a line later, through jtframe_resync",checked);
+     $display("PASS interlace: %0d pixels match their source rows, 912/913-sample lines, 262.5-line fields, VS at HS and half a line later, through deathrac_video",checked);
      $finish;
     end
    end
@@ -129,17 +129,17 @@ module tb_interlace;
   olen=olen+1; on=on+1;
  end
 
- // Sync after jtframe_resync: HS cadence and the per-field VS offset survive.
+ // Sync after deathrac_video: HS cadence and the per-field VS offset survive.
  integer rn=0, rhs_at=-1, rvs_count=0;
  reg old_rhs=0, old_rvs=0;
  always @(posedge clk) if(oce) begin
   if(rhs && !old_rhs) begin
-   if(rhs_at>=0 && oframes>2 && rn-rhs_at!=912 && rn-rhs_at!=913) $fatal(1,"resync HS spacing %0d",rn-rhs_at);
+   if(rhs_at>=0 && oframes>2 && rn-rhs_at!=912 && rn-rhs_at!=913) $fatal(1,"moved HS spacing %0d",rn-rhs_at);
    rhs_at=rn;
   end
   if(rvs && !old_rvs && oframes>2) begin
-   $display("resync VS: %0d samples after resync HS (field %0d)",rn-rhs_at,field);
-   if(rn-rhs_at!=0 && (rn-rhs_at<450 || rn-rhs_at>462)) $fatal(1,"resync VS not at HS or half line");
+   $display("moved VS: %0d samples after moved HS (field %0d)",rn-rhs_at,field);
+   if(rn-rhs_at!=0 && (rn-rhs_at<450 || rn-rhs_at>462)) $fatal(1,"moved VS not at HS or half line");
    rvs_count=rvs_count+1;
   end
   old_rhs=rhs; old_rvs=rvs; rn=rn+1;
@@ -157,14 +157,11 @@ module tb_interlace;
    fd=$fopen(name,"wb"); $fwrite(fd,"P5\n640 256\n255\n");
    for(y=0;y<256;y=y+1) for(x=0;x<640;x=x+1) $fwrite(fd,"%c",src[(sframes-1)%2][y][x]);
    $fclose(fd);
-   if(rvs_count<2) $fatal(1,"resync produced no VS");
+   if(rvs_count<2) $fatal(1,"deathrac_video produced no VS");
   end
  endtask
 
  initial begin
-  // Quartus powers these framework registers up at zero; Icarus leaves them X.
-  resync.field=0;resync.hs_hold=0;resync.vs_hold=0;
-  resync.last_LHBL=0;resync.last_LVBL=0;resync.last_hsin=0;resync.last_vsin=0;
   for(i=0;i<256;i=i+1) begin row_seen[0][i]=0; row_seen[1][i]=0; end
   if($value$plusargs("game=%d",game)) begin end
   $readmemh(game ? "build/rom_dr.hex" : "build/rom_derby.hex",stream);

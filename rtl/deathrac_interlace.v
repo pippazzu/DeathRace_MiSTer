@@ -19,7 +19,7 @@
 // Output line, in samples from the start of active video:
 //   0..639 active, 640..739 front porch, 740..807 HSync (4.7 us), then back porch
 //   up to the variable 912/913 line end. HSync and VSync are placed at fixed
-//   positions after active start, the reference jtframe_resync measures from.
+//   positions after active start, the reference deathrac_video measures from.
 // VSync: three lines, starting with HSync in field 0 and half a line later in field 1.
 module deathrac_interlace(
  input wire clk,reset,ce_in,ce2_in,
@@ -97,7 +97,7 @@ module deathrac_interlace(
   ce2_out<=ce2_in;
   if(ce_in) begin
    // Emit the current position, then advance. Runs during reset as well:
-   // JTFRAME counts pixel strobes to release the game reset.
+   // deathrac_game counts pixel strobes to release the reset.
    hs_out<=ox>=HS_X && ox<HS_X+HS_W;
    if(vs_on0 || vs_on1) vs_out<=1;
    if(vs_off0 || vs_off1) vs_out<=0;

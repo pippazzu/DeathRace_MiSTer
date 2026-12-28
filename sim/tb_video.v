@@ -1,4 +1,4 @@
-// Video levels at the JTFRAME boundary. Background must be black.
+// Video levels out of deathrac_fpga. Background must be black.
 `timescale 1ns/1ps
 module tb_video;
  reg clk=0,reset=1;
