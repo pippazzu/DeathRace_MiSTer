@@ -27,7 +27,7 @@ module tb_interlace;
   .field(field),.video_out(ovideo));
  // The CRT position and width stage, as built, with both at zero.
  wire rhs,rvs;
- deathrac_video position(.clk(clk),.ce(oce),.hs_in(ohs),.vs_in(ovs),.hb_in(ohb),.vb_in(ovb),.video_in(ovideo),
+ deathrac_video position(.clk(clk),.ce(oce),.native_dv(1'b0),.hs_in(ohs),.vs_in(ovs),.hb_in(ohb),.vb_in(ovb),.video_in(ovideo),
   .h_offset(4'sd0),.v_offset(4'sd0),.scale(4'sd0),.scale_en(1'b0),.hs_out(rhs),.vs_out(rvs));
 
  // ---- Source side: sample counter, frame starts, stored rows ----

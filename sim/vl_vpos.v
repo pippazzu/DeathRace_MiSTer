@@ -13,6 +13,7 @@ module vl_vpos(
  deathrac_interlace interlace(.clk(clk),.reset(1'b0),.ce_in(&div),.ce2_in(1'b0),.hb_in(x>=640),.vb_in(y>=256),
   .video_in(8'hff),.ce_out(ce),.ce2_out(),.hs_out(ihs),.vs_out(ivs),.hb_out(ihb),.vb_out(ivb),.field(field),.video_out(iv));
  deathrac_video position(.clk(clk),.ce(ce),.hs_in(ihs),.vs_in(ivs),.hb_in(ihb),.vb_in(ivb),.video_in(iv),
+  .native_dv(1'b0),
   .h_offset(h_offset),.v_offset(v_offset),.scale(4'sd0),.scale_en(scale_en),
   .hs_out(hs),.vs_out(vs),.hb_out(hb),.vb_out(vb),.video_out());
  assign de=!hb && !vb;

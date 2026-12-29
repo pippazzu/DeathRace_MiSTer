@@ -9,6 +9,7 @@ module deathrac_game(
  input wire drive_toggles,               // 0: Drive and Reverse buttons
  input wire [1:0] tone,                  // Warm, Dark, Bright
  input wire [1:0] pedal_axis,            // see deathrac_pedal
+ input wire direct_video,
  input wire swap_video,                  // the other picture than the MRA asks for
  input wire split_speakers,
  input wire [1:0] sensitivity,
@@ -128,6 +129,7 @@ wire [7:0] video_g=native_mode ? native_mono : il_mono;
 assign ce_pix=native_mode ? native_ce : il_ce;
 assign field=!native_mode && il_field;
 deathrac_video position(.clk(clk),.ce(ce_pix),
+ .native_dv(native_mode && direct_video),
  .hs_in(hsync_g),.vs_in(vsync_g),.hb_in(hblank_g),.vb_in(vblank_g),.video_in(video_g),
  .h_offset(h_offset),.v_offset(v_offset),.scale(scale),.scale_en(scale_en),
  .hs_out(hsync),.vs_out(vsync),.hb_out(hblank),.vb_out(vblank),.video_out(video));

@@ -62,7 +62,7 @@ with ThreadPoolExecutor(jobs) as pool:
 exe=out/'vl_core.exe'
 run(ucrt/'bin/g++.exe','-static',*objs,'-o',exe,cwd=out)
 dr,derby='rom_dr','rom_derby'
-runs=[('play',dr),('steering',dr),('wheels',dr),('controls',dr),('interlaced',dr),('interlaced',derby),('native',dr),('native',derby),('vmode',dr),('vmode15',dr),('width',dr),('crop',dr),('doubler',dr),('userport',dr)]
+runs=[('native_dv',dr),('native_dv',derby),('play',dr),('steering',dr),('wheels',dr),('controls',dr),('interlaced',dr),('interlaced',derby),('native',dr),('native',derby),('vmode',dr),('vmode15',dr),('width',dr),('crop',dr),('doubler',dr),('userport',dr)]
 if sys.argv[1:]: runs=[r for r in runs if r[0] in sys.argv[1:]]; assert runs,'no such scenario'
 def play(job):
     what,rom=job; pics=out/rom; pics.mkdir(exist_ok=True); t=time.time()

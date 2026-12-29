@@ -1,7 +1,7 @@
 // Drives the whole core (sim/vl_core.sv) the way MiSTer does: ROM, OSD, pads, keys and mouse
 // all go in through hps_io, and the picture is measured on the VGA outputs.
 // Usage: vl_core <scenario> <rom stream hex> <picture directory>
-// Scenarios: native interlaced vmode vmode15 width doubler crop controls steering wheels userport play. Exit 0 = pass.
+// Scenarios: native_dv native interlaced vmode vmode15 width doubler crop controls steering wheels userport play. Exit 0 = pass.
 #include "Vvl_core.h"
 #include <cstdio>
 #include <cstdlib>
@@ -77,6 +77,7 @@ static void tick(){
   if(!t->VGA_VS && m.vs) shot.vs_lines.push_back(m.vsl);
   if(t->VGA_DE){
     if(!m.de){ m.img.push_back({}); if(m.t_hs>=0) shot.hs_to_de=now-m.t_hs; if(m.first && m.gap>3){ shot.vs_to_de.push_back(m.lines); m.first=false; } m.gap=0; }
+    if(m.img.empty()) m.img.push_back({});   // VSync inside a line, while the picture changes over
     m.img.back().push_back(t->VGA_R); shot.cut+=!t->vde; shot.hit+=t->VGA_VS;
     if(t->VGA_R!=t->VGA_G || t->VGA_R!=t->VGA_B) shot.grey=false;
   }
@@ -150,8 +151,43 @@ int main(int argc,char**argv){
   t=new Vvl_core; t->USER_IN=0x7f; t->HDMI_WIDTH=1920; t->HDMI_HEIGHT=1080;
   t->RESET=1; run(100); check(t->rst,"reset at power up"); t->RESET=0; run(200); check(!t->rst,"reset released");
 
-  if(what=="native"){
-    load(3); measure(4,3);
+  if(what=="native_dv"){
+    load(2|(rom.at(0)&1)); io({1,0x400});
+    for(int v:{0,-8,7}){
+      set(57,4,v&15); measure(4,2);
+      printf("V%+d: cut %d samples in two frames, hit %d, rows %zu, V to DE %d\n",
+             v,shot.cut,shot.hit,shot.image.size(),shot.vs_to_de.at(0));
+      same(t->native,1,"native mode");
+      same(shot.cut,0,"Direct Video keeps every native sample");
+      same(shot.hit,0,"native VSync clear of active video");
+      same(shot.vs_min,FRAME,"native frame period"); same(shot.vs_max,FRAME,"native frame period");
+      same(shot.hs_min,6656,"native line period"); same(shot.hs_max,6656,"native line period");
+      check(one_size(shot.image,640,256),"full native raster");
+      check(shot.image==board,"unchanged native pixels");
+      check(lit(shot.image),"not blank"); fflush(stdout);
+    }
+    // One board frame for the faster sweep in sim/native_window.cpp.
+    FILE *trace=fopen((std::string(dir)+"/native.trace").c_str(),"wb");
+    if(!trace) return 2;
+    for(long long i=0;i<FRAME;i++){
+      tick();
+      if(t->ce_native){
+        fputc(t->hs_native+2*t->vs_native+4*t->hb_native+8*t->vb_native,trace);
+        fputc(t->video_native,trace);
+      }
+    }
+    if(fclose(trace)) return 2;
+    // To the interlaced picture and back, then Direct Video off: only native gets the ten lines.
+    set(57,4,0); measure(4,2); int dv_lines=shot.vs_to_de.at(0);
+    set(27,1,1); measure(5,4); same(t->native,0,"swapped to interlaced"); same(shot.hs_max,7304,"15.8 kHz line");
+    same(shot.cut,0,"interlaced after the swap keeps every row"); same(shot.hit,0,"interlaced VSync clear after the swap");
+    set(27,1,0); measure(5,2); same(t->native,1,"back to native"); same(shot.vs_to_de.at(0),dv_lines,"same position after the swap");
+    same(shot.cut,0,"native after the swap keeps every row"); same(shot.hit,0,"native VSync clear after the swap");
+    check(shot.image==board,"native pixels after the swap");
+    io({1,0}); measure(4,2); same(shot.vs_to_de.at(0),dv_lines+10,"the board's own VSync without Direct Video");
+    same(shot.vs_max,FRAME,"native frame without Direct Video"); check(shot.image==board,"native pixels without Direct Video");
+  } else if(what=="native"){
+    load(2|(rom.at(0)&1)); measure(4,3);
     same(t->native,1,"MRA asks for the board's picture");
     same(shot.hs_min,6656,"17.3 kHz line"); same(shot.hs_max,6656,"17.3 kHz line"); same(shot.hs_width,512,"HSync width");
     same(shot.vs_min,FRAME,"60.07 Hz frame"); same(shot.vs_max,FRAME,"60.07 Hz frame");
@@ -171,7 +207,7 @@ int main(int argc,char**argv){
     }
     set(53,8,0); set(27,1,1); measure(4,2); same(t->native,0,"Video output swaps to interlaced"); same(shot.hs_max,7304,"15.8 kHz line");
   } else if(what=="interlaced"){
-    load(1); measure(4,4);
+    load(rom.at(0)&1); measure(4,4);
     same(t->native,0,"MRA asks for the interlaced picture");
     same(shot.hs_min,7296,"15.77 kHz line"); same(shot.hs_max,7304,"15.77 kHz line"); same(shot.hs_width,544,"HSync width");
     check(shot.vs_after_hs.size()>=4,"four fields");
@@ -200,7 +236,7 @@ int main(int argc,char**argv){
     int count=vres(1)&255,h=vres(17),v=vres(18),old=t->new_vmode,flips=0;
     auto wait=[&](int frames){ flips=0; for(long long i=0;i<frames*FRAME;i++){ tick(); flips+=t->new_vmode!=old; old=t->new_vmode; } };
     set(53,4,1); set(57,4,1); wait(3); same(flips,0,"no new mode without Direct Video");
-    set(53,8,0); wait(2); io({1,0x400}); wait(3); same(flips,0,"no new mode while nothing moves");
+    set(53,8,0); wait(2); io({1,0x400}); wait(3); v=vres(18); same(flips,0,"no new mode while nothing moves");
     set(53,4,1); set(57,4,1); wait(4); same(flips,1,"one new mode for an offset");
     same(vres(17),h-16,"the H offset is in what Main reads"); same(vres(18),v-1,"the V offset is in what Main reads");
     if(!il){ same(vres(1)&255,count,"syncs settle first"); wait(16); same(flips,0,"nothing more"); same(vres(1)&255,count+1,"Main sees a new mode"); }

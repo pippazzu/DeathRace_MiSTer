@@ -8,6 +8,7 @@
 // time from the middle of the picture out, so + is narrower and - wider. VSync then comes
 // one line later too. The idea of both is JTFRAME's (Jose Tejada, GPL-3.0-or-later).
 module deathrac_video(
+ input wire native_dv,
  input wire clk,ce,
  input wire hs_in,vs_in,hb_in,vb_in,
  input wire [7:0] video_in,
@@ -31,7 +32,9 @@ module deathrac_video(
  integer i;
  initial for(i=0;i<2;i=i+1) begin vs_x[i]=0;vs_y[i]=0;vs_len[i]=0; end
  wire [9:0] dx={{5{h_offset[3]}},h_offset,1'b0};
- wire [9:0] dy={{6{v_offset[3]}},v_offset}+{9'd0,scale_en};
+ // Native VSync begins at the bottom edge. Direct Video needs two more
+ // lines, plus eight so the earliest CRT offset still shows all 256 rows.
+ wire [9:0] dy={{6{v_offset[3]}},v_offset}+{9'd0,scale_en}+(native_dv ? 10'd10 : 10'd0);
  always @(posedge clk) if(ce) begin
   old_hb<=hb_in; old_hs<=hs_in; old_vs<=vs_in;
   last_x<=x; last_y<=y; field<=now;

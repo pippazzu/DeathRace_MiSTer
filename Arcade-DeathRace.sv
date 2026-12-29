@@ -148,6 +148,7 @@ deathrac_game game
 	.drive_toggles(status[22]),
 	.tone(status[24:23]),
 	.pedal_axis(status[26:25]),
+	.direct_video(direct_video),
 	.swap_video(status[27]),
 	.split_speakers(status[29]),
 	.sensitivity(status[33:32]),
