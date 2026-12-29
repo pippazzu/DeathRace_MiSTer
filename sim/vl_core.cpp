@@ -46,6 +46,7 @@ struct Shot {
   vector<int> vs_lines;                // HSyncs while VSync is up
   vector<vector<unsigned char>> image; // last whole picture
   bool grey=true;
+  int cut=0,hit=0;                     // picture samples outside the Direct Video window, or during VSync
 } shot;
 static vector<vector<unsigned char>> board,board_now;
 static struct { int hs=0,vs=0,de=0; long long t_hs=-1,t_vs=-1; int lines=0,vsl=0,gap=99; bool seen_vs=false,first=false; vector<vector<unsigned char>> img; } m;
@@ -76,7 +77,7 @@ static void tick(){
   if(!t->VGA_VS && m.vs) shot.vs_lines.push_back(m.vsl);
   if(t->VGA_DE){
     if(!m.de){ m.img.push_back({}); if(m.t_hs>=0) shot.hs_to_de=now-m.t_hs; if(m.first && m.gap>3){ shot.vs_to_de.push_back(m.lines); m.first=false; } m.gap=0; }
-    m.img.back().push_back(t->VGA_R);
+    m.img.back().push_back(t->VGA_R); shot.cut+=!t->vde; shot.hit+=t->VGA_VS;
     if(t->VGA_R!=t->VGA_G || t->VGA_R!=t->VGA_B) shot.grey=false;
   }
   m.hs=t->VGA_HS; m.vs=t->VGA_VS; m.de=t->VGA_DE;
@@ -162,6 +163,8 @@ int main(int argc,char**argv){
       same(shot.vs_to_de[0],base.vs_to_de[0]-o,"CRT V offset, a line a step");
       same(shot.vs_after_hs[0],base.vs_after_hs[0],"VSync moves with HSync"); same(shot.hs_width,512,"HSync width with offset");
       same(shot.vs_lines[0],base.vs_lines[0],"VSync length with offset"); same(shot.vs_max,FRAME,"frame with offset");
+      // The board starts VSync right under its picture, so there is no room for a negative offset.
+      if(o>0){ same(shot.cut,0,"Direct Video keeps every row"); same(shot.hit,0,"VSync clear of the picture"); }
     }
     set(53,8,0); set(27,1,1); measure(4,2); same(t->native,0,"Video output swaps to interlaced"); same(shot.hs_max,7304,"15.8 kHz line");
   } else if(what=="interlaced"){
@@ -180,10 +183,11 @@ int main(int argc,char**argv){
     check(shot.image.size()==239||shot.image.size()==240||shot.image.size()==241||shot.image.size()==242||shot.image.size()==234||shot.image.size()==233,"lines a field",shot.image.size(),233);
     check(lit(shot.image),"there is a picture"); save(dir,"interlaced",shot.image);
     Shot base=shot;
-    for(int o:{5,-6}){
+    for(int o:{5,-6,-8,7}){
       set(53,4,o&15); set(57,4,o&15); measure(4,4); alternates("VSync alternates with an offset");
       same(shot.hs_to_de,base.hs_to_de-o*16,"CRT H offset interlaced"); 
       same(shot.vs_to_de[0]+shot.vs_to_de[1],base.vs_to_de[0]+base.vs_to_de[1]-2*o,"CRT V offset interlaced");
+      same(shot.cut,0,"Direct Video keeps every row, interlaced"); same(shot.hit,0,"VSync clear of the picture, interlaced");
     }
     set(53,8,0); set(48,1,1); set(49,4,4); measure(4,4); alternates("VSync alternates with the CRT scale");
     same(shot.vs_to_de[0]+shot.vs_to_de[1],base.vs_to_de[0]+base.vs_to_de[1],"CRT scale does not move the picture down");

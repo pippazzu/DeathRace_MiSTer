@@ -52,7 +52,7 @@ rtl=[f'rtl/{f}.v' for f in re.findall(r'VERILOG_FILE rtl/(\w+)\.v',(root/'files.
 sys_=[f'sys/{f}' for f in ['hps_io.sv','video_freak.sv','gamma_corr.sv','scandoubler.v','hq2x.sv','video_freezer.sv','math.sv']]
 run(ucrt/'bin/verilator_bin.exe','--cc','-O3','--x-assign','fast','--x-initial','fast','--output-split','4000',
     '-Wno-fatal','-Wno-lint','-Wno-style','-Wno-PROCASSWIRE','-Wno-PINMISSING','-Irtl','-I'+out.as_posix(),'-I.',
-    '--top-module','vl_core','-Mdir',out.as_posix(),*rtl,'sim/vl_core.sv','DeathRace.sv',*sys_,(out/'video_mixer.sv').as_posix(),
+    '--top-module','vl_core','-Mdir',out.as_posix(),*rtl,'sim/dv_window.v','sim/vl_core.sv','DeathRace.sv',*sys_,(out/'video_mixer.sv').as_posix(),
     stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,cwd=root)
 jobs=max(2,(os.cpu_count() or 4)//2)
 cc=['-O3','-march=native','-w','-faligned-new','-I',out,'-I',inc,'-I',inc/'vltstd']

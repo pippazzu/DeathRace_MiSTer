@@ -11,6 +11,7 @@ module vl_core(
  output wire CE_PIXEL,VGA_HS,VGA_VS,VGA_DE,VGA_F1,output wire [7:0] VGA_R,VGA_G,VGA_B,
  output wire [1:0] VGA_SL,BUTTONS,output wire [12:0] VIDEO_ARX,VIDEO_ARY,
  output wire LED_USER,output wire [15:0] AUDIO_L,AUDIO_R,
+ output wire vde,                       // the picture window of Direct Video
  // Inside the game
  output wire rst,game_dr,native,ce_native,hs_native,vs_native,hb_native,vb_native,output wire [7:0] video_native,
  output wire coin,start,active,started,gear1,gear2,output wire [1:0] gas1,gas2,dial1,dial2,steer1,steer2,tone,duration,
@@ -25,6 +26,7 @@ module vl_core(
   .USER_IN(USER_IN),.USER_OUT(USER_OUT),.CE_PIXEL(CE_PIXEL),.VGA_HS(VGA_HS),.VGA_VS(VGA_VS),.VGA_DE(VGA_DE),.VGA_F1(VGA_F1),
   .VGA_R(VGA_R),.VGA_G(VGA_G),.VGA_B(VGA_B),.VGA_SL(VGA_SL),.BUTTONS(BUTTONS),.VIDEO_ARX(VIDEO_ARX),.VIDEO_ARY(VIDEO_ARY),
   .LED_USER(LED_USER),.AUDIO_L(AUDIO_L),.AUDIO_R(AUDIO_R));
+ dv_window dv_window(clk,CE_PIXEL,VGA_HS,VGA_VS,vde);
  assign rst=emu.game.rst,game_dr=emu.game.game_dr,native=emu.game.native_mode;
  assign ce_native=emu.game.native_ce,hs_native=emu.game.native_hs,vs_native=emu.game.native_vs,hb_native=emu.game.native_hb,vb_native=emu.game.native_vb,video_native=emu.game.native_mono;
  assign coin=emu.game.coin_btn,start=emu.game.start_btn,active=emu.game.active,started=emu.game.started;

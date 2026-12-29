@@ -21,6 +21,10 @@
 //   up to the variable 912/913 line end. HSync and VSync are placed at fixed
 //   positions after active start, the reference deathrac_video measures from.
 // VSync: three lines, starting with HSync in field 0 and half a line later in field 1.
+// The picture ends on line 234 (496). Direct Video stops three lines before VSync, and the
+// CRT V offset moves VSync up to eight lines earlier, so 245 is the first line that keeps
+// every row at every offset (tools/test_vpos.py). Builds up to 20261228 used 240, which
+// put the picture five lines lower: CRT V offset -5 is their place.
 module deathrac_interlace(
  input wire clk,reset,ce_in,ce2_in,
  input wire hb_in,vb_in,
@@ -33,7 +37,7 @@ module deathrac_interlace(
  localparam PAIR=19'd479232;   // 2 x 832 x 288 samples: one interlaced frame
  localparam STEP=19'd525;      // output lines per interlaced frame
  localparam HS_X=10'd740, HS_W=10'd68, HALF=10'd456;
- localparam VS_LINE=10'd240;   // field 0; field 1 uses 263+VS_LINE at HS_X-HALF
+ localparam VS_LINE=10'd245;   // field 0; field 1 uses 263+VS_LINE at HS_X-HALF
  localparam VS_LINES=10'd3;
 
  // ---- Writer: source pixels into the ring --------------------------------
