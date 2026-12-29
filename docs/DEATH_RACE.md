@@ -77,7 +77,7 @@ key maps and the MRA files are the same.
 | File | Does |
 |---|---|
 | `DeathRace.sv` | Menu, hps_io, video_mixer, video_freak |
-| `rtl/deathrac_inputs.v` | Pads, keys, mouse and spinner to buttons and steering, at JTFRAME's rates |
+| `rtl/deathrac_inputs.v` | Pads, keys, mouse and spinner to buttons and steering. Pads turn at JTFRAME's rates; a mouse or spinner turns 1, 2, 4 or 8 steps a count |
 | `rtl/deathrac_db15.v` | DB15 pads on the user port. MiSTer only pulls that port low, so it is read at 450 kHz |
 | `rtl/deathrac_video.v` | CRT H and V offset, CRT scale |
 | `rtl/deathrac_game.v` | Reset, PROM download, options, the board, speakers |

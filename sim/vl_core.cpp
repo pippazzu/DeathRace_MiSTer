@@ -277,8 +277,15 @@ int main(int argc,char**argv){
     for(int s=0;s<4;s++){ set(32,2,s); run(2*FRAME); 
       pad(1,1); turning(3*FRAME); check(abs(turn1-3*steps[s])<=1*steps[s]&&turn1>0,"P1 right: steps a frame by Sensitivity",turn1,3*steps[s]); same(turn2,0,"P1 only"); check(turn_s1>0,"the board's wheel turns a third");
       pad(1,0); pad(2,2); turning(3*FRAME); check(abs(turn2+3*steps[s])<=1*steps[s]&&turn2<0,"P2 left",turn2,-3*steps[s]); same(turn1,0,"P2 only"); pad(2,0);
-      const int spin[4]={18,26,2,10}; spinner(0,3); turning(400); same(turn1,-spin[s],"spinner 1 report"); spinner(1,-3); turning(400); same(turn2,spin[s],"spinner 2 report"); 
-      const int shift[4]={2,3,0,1}; mouse(0,5,0); turning(FRAME/2); same(turn1,5<<shift[s],"mouse right turns P1 right, like the pad"); mouse(0,0,-4); turning(FRAME/2); same(turn2,-(4<<shift[s]),"mouse down turns P2 left"); }
+      const int shift[4]={2,3,0,1}; mouse(0,5,0); turning(FRAME/2); same(turn1,5<<shift[s],"mouse right turns P1 right, like the pad"); mouse(0,0,-4); turning(FRAME/2); same(turn2,-(4<<shift[s]),"mouse down turns P2 left");
+      spinner(0,3); turning(FRAME/2); same(turn1,-(3<<shift[s]),"spinner 1 turns by its count"); spinner(1,-3); turning(FRAME/2); same(turn2,3<<shift[s],"spinner 2 turns by its count"); }
+    // Reports that come while the wheel still turns. Sensitivity high: 4 steps a count.
+    set(32,2,0); run(FRAME); const long long LINE=7304;
+    mouse(0,10,0); turning(16*LINE); int part=turn1; mouse(0,10,0); turning(FRAME/2); same(part+turn1,80,"two mouse reports 16 lines apart both count");
+    mouse(0,10,0); turning(16*LINE); part=turn1; mouse(0,-15,0); turning(FRAME/2); same(part+turn1,-20,"a turn back is taken off");
+    for(int n:{1,10,127}){ spinner(0,n); turning(2*FRAME); same(turn1,-std::min(4*n,511),"spinner distance"); }
+    mouse(0,0,9); spinner(1,2); turning(FRAME/2); same(turn2,28,"mouse and spinner add up");
+    int all=0; for(int i=0;i<6;i++){ mouse(0,127,0); turning(4*LINE); all+=turn1; } turning(2*FRAME); all+=turn1; check(all>=511&&all<=511+24,"fast movement is capped",all,511); turning(FRAME); same(turn1,0,"and the wheel stops within two frames");
   } else if(what=="wheels"){
     load(1); run(3*FRAME); key(0x174,1); turning(2*FRAME); check(turn1>=6,"right arrow"); key(0x16b,1); turning(FRAME); run(100); check(turn1<=6,"both arrows cancel"); turning(FRAME); same(turn1,0,"both arrows cancel"); key(0x174,0); turning(2*FRAME); check(turn1<=-6,"left arrow"); key(0x16b,0);
     key(0x34,1); turning(2*FRAME); check(turn2>=6,"G"); key(0x34,0); key(0x23,1); turning(2*FRAME); check(turn2<=-6,"D"); key(0x23,0);

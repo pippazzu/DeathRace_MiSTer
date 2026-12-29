@@ -1,6 +1,6 @@
 // Player controls: USB or DB15 pads, keyboard, mouse and spinner, merged into two cars'
 // buttons and two quadrature steering wheels. Everything here is active high.
-// The key map, the stick and dial emulation and their rates are those of JTFRAME
+// The key map, the stick and pad emulation and their rates are those of JTFRAME
 // (Jose Tejada, GPL-3.0-or-later), which this core used before.
 //
 // Pad bits, as in the J1 line of DeathRace.sv: 0 right, 1 left, 2 down, 3 up,
@@ -132,41 +132,34 @@ endmodule
 
 // One steering wheel: quadrature from a held direction, a mouse axis or a spinner.
 // forward is 00 01 11 10. Right on a pad or a mouse is forward; a positive spinner count is not.
+// Every mouse or spinner report adds its movement, times 1, 2, 4 or 8 by Sensitivity, to the
+// steps the wheel still owes, and the wheel turns one step a line until it owes none. It never
+// owes more than MOST, about two frames of turning, so it cannot run on long after the hand stops.
 module deathrac_dial(
  input wire clk,reset,line,pad_step,
  input wire [1:0] speed,
  input wire right,left,
  input wire [8:0] spinner,
- input wire mouse_strobe,input wire [8:0] mouse_move,
+ input wire mouse_strobe,input wire signed [8:0] mouse_move,
  output reg [1:0] dial
 );
- reg [10:0] mouse_steps=0;               // steps left from the last mouse report, one a line
- reg mouse_forward=0;
- reg signed [7:0] spin=0;                // steps left from the last spinner report
- reg old_spinner=0,half=0;
- reg step=0,forward=0;
- wire [8:0] mouse_size=mouse_move[8] ? -mouse_move : mouse_move;
- wire [7:0] spin_size={3'd0,speed,3'd2}; // a report counts 2, 10, 18 or 26, whatever its size
+ localparam signed [13:0] MOST=14'sd511;
+ reg signed [13:0] report=0;             // steps in the reports of this clock, forward positive
+ reg signed [9:0] owed=0;
+ reg old_spinner=0,step=0,forward=0;
+ wire signed [7:0] spin_move=spinner[7:0];
+ wire signed [13:0] mouse_steps=mouse_strobe ? mouse_move : 14'sd0;
+ wire signed [13:0] spin_steps=spinner[8]!=old_spinner ? spin_move : 14'sd0;
+ wire turn=line && owed!=0;
+ wire signed [13:0] paid=!turn ? 14'sd0 : owed[9] ? -14'sd1 : 14'sd1;
+ wire signed [13:0] total=owed+report-paid;
  always @(posedge clk) begin
-  half<=~half;
-  step<=0;
-  if(line && mouse_steps!=0) begin
-   mouse_steps<=mouse_steps-11'd1;
-   step<=1; forward<=mouse_forward;
-  end else if(pad_step) begin
-   step<=right || left; forward<=right;
-  end else if(half && spin!=0) begin
-   spin<=spin[7] ? spin+8'sd1 : spin-8'sd1;
-   step<=mouse_steps==0; forward<=spin[7];
-  end
-  // A report that comes while the last one is still turning the wheel is dropped.
-  if(mouse_strobe && mouse_steps==0) begin
-   mouse_steps<={2'd0,mouse_size}<<speed;
-   mouse_forward<=!mouse_move[8];
-  end
   old_spinner<=spinner[8];
-  if(old_spinner!=spinner[8]) spin<=spinner[7] ? -spin_size : spin_size;
-  if(reset) dial<=0;
+  report<=(mouse_steps-spin_steps)<<<speed;
+  owed<=total>MOST ? MOST[9:0] : total<-MOST ? -MOST[9:0] : total[9:0];
+  step<=turn || (pad_step && (right || left));
+  forward<=turn ? !owed[9] : right;
+  if(reset) begin dial<=0; owed<=0; end
   else if(step) dial<=forward ? {dial[0],~dial[1]} : {~dial[0],dial[1]};
  end
 endmodule
