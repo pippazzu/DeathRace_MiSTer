@@ -80,6 +80,7 @@ wire  [15:0] joystick_l_analog_0, joystick_l_analog_1, joystick_r_analog_0, joys
 wire   [7:0] joystick_rt_analog_0, joystick_rt_analog_1;
 wire   [8:0] spinner_0, spinner_1;
 reg          crop_ok = 0;
+reg          new_vmode = 0;
 
 hps_io #(.CONF_STR(CONF_STR)) hps_io
 (
@@ -91,6 +92,7 @@ hps_io #(.CONF_STR(CONF_STR)) hps_io
 	.forced_scandoubler(forced_scandoubler),
 	.direct_video(direct_video),
 	.video_rotated(1'b0),
+	.new_vmode(new_vmode),
 
 	.buttons(buttons),
 	.status(status),
@@ -238,6 +240,20 @@ video_mixer #(.LINE_LENGTH(644), .GAMMA(1)) video_mixer
 	.VGA_HS(VGA_HS),
 	.VGA_DE(video_de)
 );
+
+// Direct Video: MiSTer tells the scaler where the picture stands, but measures it again only
+// when the picture changes size. A CRT offset moves the syncs alone, so report it here, once a
+// frame at most: hps_io lets the new sync settle before MiSTer reads it.
+always @(posedge clk_sys) begin
+	reg [7:0] offsets = 0;
+	reg       old_vs = 0;
+
+	old_vs <= vsync;
+	if (vsync && !old_vs) begin
+		offsets <= status[60:53];
+		if (direct_video && offsets != status[60:53]) new_vmode <= ~new_vmode;
+	end
+end
 
 // Aspect ratio, integer scaling and the 216-line crop for 1080p.
 wire [1:0] ar = status[17:16];

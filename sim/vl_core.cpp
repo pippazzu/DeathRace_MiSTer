@@ -1,7 +1,7 @@
 // Drives the whole core (sim/vl_core.sv) the way MiSTer does: ROM, OSD, pads, keys and mouse
 // all go in through hps_io, and the picture is measured on the VGA outputs.
 // Usage: vl_core <scenario> <rom stream hex> <picture directory>
-// Scenarios: native interlaced width doubler crop controls steering wheels userport play. Exit 0 = pass.
+// Scenarios: native interlaced vmode vmode15 width doubler crop controls steering wheels userport play. Exit 0 = pass.
 #include "Vvl_core.h"
 #include <cstdio>
 #include <cstdlib>
@@ -115,6 +115,9 @@ static void spinner(int i,int d){ io({0x1a,0x8f+i*16,d&255}); }
 static void key(int code,bool down){ vector<int> v={5}; if(code>>8) v.push_back(0xe0); if(!down) v.push_back(0xf0); v.push_back(code&255); io(v); }
 static void mouse(int buttons,int dx,int dy){ io({4,buttons|8|(dx<0?16:0)|(dy<0?32:0),dx&255,dy&255}); }
 static int menumask(){ io({0x2e,0}); return last; }
+// What Main polls: a count that goes up when it should measure again, and the HSyncs from
+// VSync and the clocks from HSync to the picture, which it passes on in Direct Video.
+static int vres(int i){ vector<int> v={0x23}; for(int k=0;k<i;k++) v.push_back(0); io(v); return last; }
 static vector<int> rom;
 static void load(int id){
   fp({0x55,1}); fp({0x53,1}); fp({0x54,0x00,0x80}); fp({0x53,0});   // the MRA's index 1 bytes
@@ -191,6 +194,16 @@ int main(int argc,char**argv){
     }
     set(53,8,0); set(48,1,1); set(49,4,4); measure(4,4); alternates("VSync alternates with the CRT scale");
     same(shot.vs_to_de[0]+shot.vs_to_de[1],base.vs_to_de[0]+base.vs_to_de[1],"CRT scale does not move the picture down");
+  } else if(what=="vmode"||what=="vmode15"){
+    // An offset in Direct Video must make Main measure again, after the syncs have moved.
+    bool il=what=="vmode15"; load(il?1:3); run((il?5:19)*FRAME);
+    int count=vres(1)&255,h=vres(17),v=vres(18),old=t->new_vmode,flips=0;
+    auto wait=[&](int frames){ flips=0; for(long long i=0;i<frames*FRAME;i++){ tick(); flips+=t->new_vmode!=old; old=t->new_vmode; } };
+    set(53,4,1); set(57,4,1); wait(3); same(flips,0,"no new mode without Direct Video");
+    set(53,8,0); wait(2); io({1,0x400}); wait(3); same(flips,0,"no new mode while nothing moves");
+    set(53,4,1); set(57,4,1); wait(4); same(flips,1,"one new mode for an offset");
+    same(vres(17),h-16,"the H offset is in what Main reads"); same(vres(18),v-1,"the V offset is in what Main reads");
+    if(!il){ same(vres(1)&255,count,"syncs settle first"); wait(16); same(flips,0,"nothing more"); same(vres(1)&255,count+1,"Main sees a new mode"); }
   } else if(what=="width"){
     load(3); measure(4,2); Shot base=shot; set(48,1,1);
     for(int s:{0,7,-8,3}){

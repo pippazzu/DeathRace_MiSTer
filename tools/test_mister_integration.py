@@ -6,7 +6,7 @@ video_freak; only the PLL is replaced) and runs its scenarios side by side: ROM 
 both pictures on the VGA pins, CRT offsets and width, scandoubler, crop and aspect, every
 control and option, DB15 pads, and a game from coin to driving.
 Needs MSYS2 ucrt64 verilator and g++, and build/rom_dr.hex and rom_derby.hex
-(tools/make_mra.py). About a minute. Usage: python tools/test_mister_integration.py
+(tools/make_mra.py). A minute and a half. Usage: python tools/test_mister_integration.py [scenario ...]
 Pictures go to build/vl_core/.
 """
 import os, re, subprocess, sys, time
@@ -62,7 +62,8 @@ with ThreadPoolExecutor(jobs) as pool:
 exe=out/'vl_core.exe'
 run(ucrt/'bin/g++.exe','-static',*objs,'-o',exe,cwd=out)
 dr,derby='rom_dr','rom_derby'
-runs=[('play',dr),('steering',dr),('wheels',dr),('controls',dr),('interlaced',dr),('interlaced',derby),('native',dr),('native',derby),('width',dr),('crop',dr),('doubler',dr),('userport',dr)]
+runs=[('play',dr),('steering',dr),('wheels',dr),('controls',dr),('interlaced',dr),('interlaced',derby),('native',dr),('native',derby),('vmode',dr),('vmode15',dr),('width',dr),('crop',dr),('doubler',dr),('userport',dr)]
+if sys.argv[1:]: runs=[r for r in runs if r[0] in sys.argv[1:]]; assert runs,'no such scenario'
 def play(job):
     what,rom=job; pics=out/rom; pics.mkdir(exist_ok=True); t=time.time()
     r=subprocess.run([str(exe),what,f'build/{rom}.hex',pics.as_posix()],cwd=root,capture_output=True,text=True)
