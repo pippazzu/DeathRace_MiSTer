@@ -1,12 +1,12 @@
-Fitter Status : Successful - Tue Dec 29 04:10:23 2026
+Fitter Status : Successful - Tue Dec 29 23:56:19 2026
 Quartus Prime Version : 17.0.2 Build 602 07/19/2017 SJ Lite Edition
 Revision Name : Arcade-DeathRace
 Top-level Entity Name : sys_top
 Family : Cyclone V
 Device : 5CSEBA6U23I7
 Timing Models : Final
-Logic utilization (in ALMs) : 11,941 / 41,910 ( 28 % )
-Total registers : 17385
+Logic utilization (in ALMs) : 11,795 / 41,910 ( 28 % )
+Total registers : 17442
 Total pins : 145 / 314 ( 46 % )
 Total virtual pins : 0
 Total block memory bits : 637,637 / 5,662,720 ( 11 % )
