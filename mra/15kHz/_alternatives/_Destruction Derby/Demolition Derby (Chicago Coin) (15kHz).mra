@@ -2,8 +2,10 @@
   <name>Demolition Derby (Chicago Coin) (15kHz)</name>
   <setname>dmodrbcc</setname>
   <rbf>DeathRace</rbf>
+  <mameversion>0289</mameversion>
   <year>1976</year>
   <manufacturer>Chicago Coin</manufacturer>
+  <rotation>horizontal</rotation>
   <buttons names="Accelerate,Drive,Reverse,Start,Coin" default="A,B,X,Start,Select"/>
   <rom index="1"><part>00 80</part></rom>
   <rom index="0" zip="dmodrbcc.zip|destdrby.zip" md5="None">

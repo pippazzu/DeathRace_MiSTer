@@ -25,6 +25,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DL = Path.home()/'Downloads'
 
+MAME = '0289'   # the names and CRCs below are those of this MAME version
 ORDER = ['C15', 'C14', 'N13', 'J10', 'D5', 'G2', 'R1', 'B8', 'C8', 'D8', 'E8', 'H6', 'B2', 'H3', 'N1']
 GAMES = {
  # Exidy names follow the board grid like Death Race's. Where two sockets hold the same
@@ -68,8 +69,10 @@ def main(paths):
   <name>@NAME@</name>
   <setname>{g['setname']}</setname>
   <rbf>DeathRace</rbf>
+  <mameversion>{MAME}</mameversion>
   <year>{g['year']}</year>
   <manufacturer>{g['maker']}</manufacturer>
+  <rotation>horizontal</rotation>
   <buttons names="Accelerate,Drive,Reverse,Start,Coin" default="A,B,X,Start,Select"/>
   <rom index="1"><part>00 80</part></rom>
   <rom index="0" zip="{g.get('zips', g['zip'])}" md5="None">
