@@ -2,7 +2,7 @@
 
 MiSTer FPGA core for Exidy's Death Race (1976) and Destruction Derby (1975), rebuilt from the complete TTL schematics and various recordings of original boards.
 
-Analog steering and acceleration (with compatible MiSTer mains, four steps including 0) are supported, separate MRAs for 15khz interlaced video output are included for consumer CRT users.
+Analog steering and acceleration (with compatible MiSTer mains, four steps including 0) are supported, separate MRAs for 15khz interlaced video output are included in `releases/_alternatives` for consumer CRT users.
 
 ## Options
 

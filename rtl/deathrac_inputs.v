@@ -3,7 +3,7 @@
 // The key map, the stick and pad emulation and their rates are those of JTFRAME
 // (Jose Tejada, GPL-3.0-or-later), which this core used before.
 //
-// Pad bits, as in the J1 line of DeathRace.sv: 0 right, 1 left, 2 down, 3 up,
+// Pad bits, as in the J1 line of Arcade-DeathRace.sv: 0 right, 1 left, 2 down, 3 up,
 // 4 Accelerate, 5 Drive, 6 Reverse, 7 Start, 8 Coin. The game has no up or down.
 module deathrac_inputs(
  input wire clk,reset,

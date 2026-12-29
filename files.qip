@@ -12,5 +12,5 @@ set_global_assignment -name VERILOG_FILE rtl/deathrac_interlace.v
 set_global_assignment -name VERILOG_FILE rtl/deathrac_video.v
 set_global_assignment -name VERILOG_FILE rtl/deathrac_game.v
 set_global_assignment -name QIP_FILE rtl/pll.qip
-set_global_assignment -name SDC_FILE DeathRace.sdc
-set_global_assignment -name SYSTEMVERILOG_FILE DeathRace.sv
+set_global_assignment -name SDC_FILE Arcade-DeathRace.sdc
+set_global_assignment -name SYSTEMVERILOG_FILE Arcade-DeathRace.sv

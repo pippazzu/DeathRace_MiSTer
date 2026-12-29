@@ -1,6 +1,6 @@
 """The whole core as MiSTer sees it: menu, then emu with the real sys/ modules in Verilator.
 
-Checks the menu in DeathRace.sv for bits used twice and for the labels and bits saved
+Checks the menu in Arcade-DeathRace.sv for bits used twice and for the labels and bits saved
 settings depend on. Then builds sim/vl_core.sv + sim/vl_core.cpp (emu, hps_io, video_mixer,
 video_freak; only the PLL is replaced) and runs its scenarios side by side: ROM download,
 both pictures on the VGA pins, CRT offsets and width, scandoubler, crop and aspect, every
@@ -13,7 +13,7 @@ import os, re, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 root=Path(__file__).resolve().parents[1]
-top=(root/'DeathRace.sv').read_text(encoding='utf-8')
+top=(root/'Arcade-DeathRace.sv').read_text(encoding='utf-8')
 cfg=''.join(re.findall(r'"([^"]*)"',top[top.index('CONF_STR = {'):top.index('};',top.index('CONF_STR = {'))]))
 assert cfg.startswith('DeathRace;;')
 owners={}
@@ -52,7 +52,7 @@ rtl=[f'rtl/{f}.v' for f in re.findall(r'VERILOG_FILE rtl/(\w+)\.v',(root/'files.
 sys_=[f'sys/{f}' for f in ['hps_io.sv','video_freak.sv','gamma_corr.sv','scandoubler.v','hq2x.sv','video_freezer.sv','math.sv']]
 run(ucrt/'bin/verilator_bin.exe','--cc','-O3','--x-assign','fast','--x-initial','fast','--output-split','4000',
     '-Wno-fatal','-Wno-lint','-Wno-style','-Wno-PROCASSWIRE','-Wno-PINMISSING','-Irtl','-I'+out.as_posix(),'-I.',
-    '--top-module','vl_core','-Mdir',out.as_posix(),*rtl,'sim/dv_window.v','sim/vl_core.sv','DeathRace.sv',*sys_,(out/'video_mixer.sv').as_posix(),
+    '--top-module','vl_core','-Mdir',out.as_posix(),*rtl,'sim/dv_window.v','sim/vl_core.sv','Arcade-DeathRace.sv',*sys_,(out/'video_mixer.sv').as_posix(),
     stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,cwd=root)
 jobs=max(2,(os.cpu_count() or 4)//2)
 cc=['-O3','-march=native','-w','-faligned-new','-I',out,'-I',inc,'-I',inc/'vltstd']

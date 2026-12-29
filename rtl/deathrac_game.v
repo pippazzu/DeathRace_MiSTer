@@ -1,5 +1,5 @@
 // The whole game on one clock, between the board (deathrac_fpga) and MiSTer's sys/
-// (DeathRace.sv): reset, PROM download, controls, picture and speakers. No MiSTer or Quartus
+// (Arcade-DeathRace.sv): reset, PROM download, controls, picture and speakers. No MiSTer or Quartus
 // module is used here, so it simulates as it is.
 module deathrac_game(
  input wire clk,                         // 115.151515 MHz

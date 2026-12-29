@@ -8,17 +8,18 @@ Order is by board position on the model 466 drawing, as PROM_BASE in
 tools/generate_netlist.py. Each entry names the dump that sits in that socket.
 
 Usage: python tools/make_mra.py [deathrac.zip] [destdrby.zip] [dmodrbcc.zip]
-Two sets are written. mra/*.mra ask for the board's own progressive picture (17.3 kHz,
-for HDMI and multisync monitors); mra/15kHz/* (15kHz).mra ask for interlaced 15.7 kHz,
-for TVs and 15 kHz monitors. The OSD option Video output swaps the two.
+Two MRAs a game are written. releases/<game>.mra asks for the board's own progressive
+picture (17.3 kHz, for HDMI and multisync monitors);
+releases/_alternatives/_<game>/<game> (15kHz).mra asks for interlaced 15.7 kHz, for TVs and
+15 kHz monitors. The OSD option Video output swaps the two.
 The MRAs hold only names and CRCs, plus the default pad map: without a <buttons>
 tag MiSTer puts Start and Coin on pad Y and L.
  ROM data stays in the zips and build/.
 
 Exidy's destdrby and Chicago Coin's dmodrbcc hold the same 15 dumps (same sizes and
 CRCs, checked 5 November 2026) under different names, so both give the same stream.
-Destruction Derby is the main Derby MRA. The Chicago Coin one, which also accepts
-destdrby.zip, goes in _alternatives/_Destruction Derby/ of each set.
+MAME lists them as two games, not as versions of one, and so do the MRAs. The Chicago Coin
+one also accepts destdrby.zip.
 """
 import sys, zipfile, zlib
 from pathlib import Path
@@ -36,7 +37,7 @@ GAMES = {
   'C15': '82s123-31.a11', 'C14': '82s123-32.c12', 'N13': '82s123-33.p14', 'J10': '82s123-34.e7', 'D5': '82s123-34.r7',
   'G2': '82s123-35.t7', 'R1': '82s123-35.g7', 'B8': '82s129-93.m11', 'C8': '82s129-94.l11', 'D8': '82s129-95.k11',
   'E8': '82s129-96.j11', 'H6': '82s129-91.j10', 'B2': '82s129-91.v10', 'H3': '82s129-92.v5', 'N1': '82s129-92.j5'}),
- 'Demolition Derby (Chicago Coin)': dict(id=0, sub='_alternatives/_Destruction Derby', zip='dmodrbcc.zip', zips='dmodrbcc.zip|destdrby.zip', setname='dmodrbcc',
+ 'Demolition Derby (Chicago Coin)': dict(id=0, zip='dmodrbcc.zip', zips='dmodrbcc.zip|destdrby.zip', setname='dmodrbcc',
   year='1976', maker='Chicago Coin', hexname='rom_derby_cc.hex', roms={
   'C15': 'cdi.c13', 'C14': 'cdi.c14', 'N13': 'cdi.n13', 'J10': 'cdi.j10', 'D5': 'cdi.d5',
   'G2': 'cdi.g2', 'R1': 'cdi.r1', 'B8': 'cdi.b8', 'C8': 'cdi.c8', 'D8': 'cdi.d8', 'E8': 'cdi.e8',
@@ -51,7 +52,7 @@ GAMES = {
 }
 
 def main(paths):
-    (ROOT/'mra').mkdir(exist_ok=True); (ROOT/'build').mkdir(exist_ok=True)
+    (ROOT/'build').mkdir(exist_ok=True)
     streams = {}
     for title, g in GAMES.items():
         path = paths.get(g['zip'], DL/g['zip'])
@@ -80,8 +81,8 @@ def main(paths):
   </rom>
 </misterromdescription>
 """
-        sub = g.get('sub', '.')
-        for native, name, folder in ((1, title, ROOT/'mra'/sub), (0, f'{title} (15kHz)', ROOT/'mra'/'15kHz'/sub)):
+        rel = ROOT/'releases'
+        for native, name, folder in ((1, title, rel), (0, f'{title} (15kHz)', rel/'_alternatives'/f'_{title}')):
             folder.mkdir(parents=True, exist_ok=True)
             text = mra.replace('@B0@', f'{g["id"] | native << 1:02X}').replace('@NAME@', name)
             (folder/f'{name}.mra').write_text(text, newline='\n')
