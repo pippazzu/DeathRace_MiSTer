@@ -245,7 +245,7 @@ int main(int argc,char**argv){
     pad(1,0x40); run(100); same(t->gear1,1,"P1 Reverse"); pad(1,0); run(100); same(t->gear1,1,"Reverse stays"); same(t->gear2,0,"P1's shifter"); pad(1,0x20); run(100); same(t->gear1,0,"P1 Drive");
     pad(1,0); pad(2,0x40); run(100); same(t->gear2,1,"P2 Reverse"); pad(2,0x20); run(100); same(t->gear2,0,"P2 Drive"); pad(2,0);
     set(22,1,1); run(100); for(int i=1;i<4;i++){ pad(1,0x20); run(100); same(t->gear1,i&1,"Drive toggles"); pad(1,0); run(100); } pad(1,0x20); run(100); pad(1,0); set(22,1,0); run(100); same(t->gear1,0,"shifter back in Drive");
-    pad(1,0x20c|0); both(0,0,"up, down and Pause do nothing"); check(!t->gas1&&!t->gear1,"up, down and Pause do nothing"); pad(1,0);
+    pad(1,0x20c|0); both(0,0,"up, down and a sixth button do nothing"); check(!t->gas1&&!t->gear1,"up, down and a sixth button do nothing"); pad(1,0);
     // Keyboard: MAME's keys
     struct K{int code;const char*n;}; 
     auto tap=[&](int code,auto test,const char*n){ key(code,1); run(100); check(test(),n); key(code,0); run(100); };

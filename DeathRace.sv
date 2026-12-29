@@ -60,7 +60,7 @@ localparam CONF_STR = {
 	"O[33:32],Sensitivity,high,highest,lowest,low;",
 	"O[37],User port,Off,DB15 Joystick;",
 	"R[0],Reset;",
-	"J1,Accelerate,Drive,Reverse,Start,Coin,Pause;",
+	"J1,Accelerate,Drive,Reverse,Start,Coin;",
 	"v,5;",
 	"V,v",`BUILD_DATE
 };

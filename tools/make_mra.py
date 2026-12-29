@@ -70,7 +70,7 @@ def main(paths):
   <rbf>DeathRace</rbf>
   <year>{g['year']}</year>
   <manufacturer>{g['maker']}</manufacturer>
-  <buttons names="Accelerate,Drive,Reverse,Start,Coin,Pause" default="A,B,X,Start,Select,-"/>
+  <buttons names="Accelerate,Drive,Reverse,Start,Coin" default="A,B,X,Start,Select"/>
   <rom index="1"><part>00 80</part></rom>
   <rom index="0" zip="{g.get('zips', g['zip'])}" md5="None">
 {chr(10).join(parts)}

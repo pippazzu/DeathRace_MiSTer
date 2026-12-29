@@ -27,7 +27,7 @@ for item in cfg.split(';'):
 assert [owners[i] for i in range(20,28)]==['Game time']*2+['Shifter']+['Soundboard tone']*2+['Accelerator axis']*2+['Video output']
 assert owners[29]=='Speakers' and owners[37]=='User port'
 assert 'Video output,As MRA,Other (15kHz/Native);' in cfg
-assert 'J1,Accelerate,Drive,Reverse,Start,Coin,Pause;' in cfg
+assert 'J1,Accelerate,Drive,Reverse,Start,Coin;' in cfg
 assert 'v,5;' in cfg
 print('PASS menu: no bit used twice, option bits and button labels as released',flush=True)
 
